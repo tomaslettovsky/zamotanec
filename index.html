@@ -72,10 +72,18 @@
   .mode[aria-checked="true"] span { color: var(--dark); }
 
   .strip { margin: 8px 0 0; }
-  .strip button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 4px; text-align: left; border-bottom: 1px solid var(--dark-3); }
-  .strip button > span:first-child { color: var(--muted); font-size: 15px; flex: none; }
+  .strip .line { display: flex; align-items: center; border-bottom: 1px solid var(--dark-3); }
+  .strip .open { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 0; text-align: left; }
+  .strip .open > span:first-child { color: var(--muted); font-size: 15px; flex: none; }
   .strip .val { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; text-align: right; }
   .strip svg.ico { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .info { flex: none; width: 44px; height: 44px; margin: -10px 0; display: inline-grid; place-items: center; vertical-align: middle; }
+  .info i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); color: var(--muted); display: grid; place-items: center; font: italic 800 14px/1 Georgia, "Times New Roman", serif; }
+  .info:active i { border-color: var(--lime); color: var(--lime); }
+  #itemsLead { margin: -4px 0 14px; }
+  .strip .info { margin: 0 2px 0 -8px; }
+  #info p:first-of-type { margin-top: 14px; } #info dl { margin: 14px 0 20px; } #info dt { font-weight: 800; margin-top: 10px; } #info dd { margin: 2px 0 0; color: var(--light); line-height: 1.45; }
+  #info .cta { margin-top: 12px; }
   .dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); flex: none; }
 
   .dock { position: sticky; bottom: 0; padding: 14px 0 calc(var(--bottom) + 10px); background: linear-gradient(to top, var(--dark) 82%, rgba(43,45,49,0)); }
@@ -233,9 +241,9 @@
   <p class="tagline">Losuje, kam co dát. Ty se zamotáváš.</p>
   <div class="modes" id="modes" role="radiogroup" aria-label="Herní režim"></div>
   <div class="strip">
-    <button type="button" id="stripItems"><span>Losuje se</span><span class="val" id="stripItemsVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button type="button" id="stripMode"><span id="stripModeLabel"></span><span class="val" id="stripModeVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button type="button" id="stripAv"><span>Zvuk a obraz</span><span class="val" id="stripAvVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="line"><button type="button" class="info" data-info="items" aria-label="Co to znamená: barvy a chyty ve hře"><i>i</i></button><button type="button" class="open" id="stripItems"><span id="stripItemsLabel"></span><span class="val" id="stripItemsVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="line"><button type="button" class="info" data-info="mode" aria-label="Co to znamená: nastavení režimu"><i>i</i></button><button type="button" class="open" id="stripMode"><span id="stripModeLabel"></span><span class="val" id="stripModeVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="line"><button type="button" class="info" data-info="av" aria-label="Co to znamená: zvuk a obraz"><i>i</i></button><button type="button" class="open" id="stripAv"><span>Zvuk a obraz</span><span class="val" id="stripAvVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
   <div class="dock"><button type="button" class="cta" id="startBtn">Start</button></div>
   <footer>
@@ -249,60 +257,61 @@
   <div class="sheet-head"><h2 id="setTitle">Nastavení</h2><button type="button" class="done" data-close>Hotovo</button></div>
   <div class="sheet-body">
     <section class="sec" data-for="vyzva" id="secVyzva">
-      <h3>Obtížnost</h3>
+      <h3>Obtížnost <button type="button" class="info" data-info="level" aria-label="Co to znamená: obtížnost"><i>i</i></button></h3>
       <div class="segmented" id="levels" role="group" aria-label="Obtížnost"></div>
       <p class="hint" id="levelHint"></p>
     </section>
     <section class="sec" data-for="parta" id="secParta">
-      <h3>Hráči</h3>
+      <h3>Hráči <button type="button" class="info" data-info="players" aria-label="Co to znamená: hráči"><i>i</i></button></h3>
       <div id="players"></div>
       <button type="button" class="link-btn" id="addPlayer">Přidat hráče</button>
       <p class="hint" id="recHint">Klepni na mikrofon a řekni jméno. Hlas ho pak přečte před pokynem. Nahrávka zůstane jen v tomto telefonu.</p>
     </section>
     <section class="sec" data-for="trenink" id="secTrenink">
-      <h3>Kola</h3>
+      <h3>Kola <button type="button" class="info" data-info="rounds" aria-label="Co to znamená: kola"><i>i</i></button></h3>
       <div class="row"><div class="title">Počet kol</div><div class="stepper" data-step="rounds"></div></div>
       <div class="row"><div class="title">Lezení</div><div class="stepper" data-step="work"></div></div>
       <div class="row"><div class="title">Pauza</div><div class="stepper" data-step="rest"></div></div>
       <p class="hint" id="trainHint"></p>
     </section>
     <section class="sec" id="secItems">
-      <h3>Co se losuje</h3>
-      <div class="segmented" role="group" aria-label="Co se losuje">
+      <h3>Podle čeho hraješ? <button type="button" class="info" data-info="items" aria-label="Co to znamená: barvy a chyty"><i>i</i></button></h3>
+      <p class="hint" id="itemsLead"></p>
+      <div class="segmented" role="group" aria-label="Podle čeho hraješ">
         <button type="button" data-set="colors">Barvy</button>
         <button type="button" data-set="holds">Chyty</button>
       </div>
       <div class="chips" id="chips"></div>
       <p class="hint" id="itemsHint">Musí zůstat aspoň 2.</p>
       <div class="row" id="feetRow">
-        <div><div class="title">Nohy volně</div><div class="sub">Losují se jen ruce</div></div>
-        <button type="button" class="switch" data-switch="feetFree" role="switch" aria-label="Nohy volně"></button>
+        <div><div class="title">Jen ruce <button type="button" class="info" data-info="feet" aria-label="Co to znamená: jen ruce"><i>i</i></button></div><div class="sub">Nohy si dáš, kam chceš</div></div>
+        <button type="button" class="switch" data-switch="feetFree" role="switch" aria-label="Jen ruce"></button>
       </div>
-      <p class="hint" id="holdsFeetNote">U chytů jsou nohy vždy volně, losují se jen ruce.</p>
+      <p class="hint" id="holdsFeetNote">U chytů dostávají pokyny jen ruce. Nohy si dáš, kam chceš.</p>
       <div class="row" data-for="klasika">
-        <div><div class="title">Startovní pozice</div><div class="sub">Na začátku určí všechny končetiny</div></div>
+        <div><div class="title">Startovní pozice <button type="button" class="info" data-info="startPos" aria-label="Co to znamená: startovní pozice"><i>i</i></button></div><div class="sub">Nejdřív ti řekne, kam dát ruce a nohy</div></div>
         <button type="button" class="switch" data-switch="startPos" role="switch" aria-label="Startovní pozice"></button>
       </div>
     </section>
     <section class="sec" data-for="klasika parta trenink" id="secTempo">
-      <h3>Změna</h3>
-      <div class="segmented" data-for="klasika parta" role="group" aria-label="Způsob změny">
-        <button type="button" data-mode="tap">Klepnutím</button>
-        <button type="button" data-mode="timer">Časovač</button>
+      <h3>Další pokyn <button type="button" class="info" data-info="tempo" aria-label="Co to znamená: další pokyn"><i>i</i></button></h3>
+      <div class="segmented" data-for="klasika parta" role="group" aria-label="Kdy přijde další pokyn">
+        <button type="button" data-mode="tap">Po klepnutí</button>
+        <button type="button" data-mode="timer">Sám po čase</button>
       </div>
       <div id="intervalBox">
-        <div class="row"><div class="title">Interval</div><div class="stepper" data-step="interval"></div></div>
+        <div class="row"><div class="title">Nový pokyn každých <button type="button" class="info" data-info="interval" aria-label="Co to znamená: nový pokyn každých"><i>i</i></button></div><div class="stepper" data-step="interval"></div></div>
         <input type="range" id="interval" min="3" max="60" step="1" aria-label="Interval v sekundách">
-        <p class="hint">Když se pokyn s hláškou do intervalu nevejde, změna počká, až hlas domluví.</p>
+        <p class="hint">Když to hlas nestihne říct, další pokyn počká, až domluví.</p>
         <div class="row">
-          <div><div class="title">Ukazatel času</div><div class="sub">Proužek nahoře ubývá do další změny</div></div>
+          <div><div class="title">Ukazatel času <button type="button" class="info" data-info="showTime" aria-label="Co to znamená: ukazatel času"><i>i</i></button></div><div class="sub">Proužek nahoře ubývá do dalšího pokynu</div></div>
           <button type="button" class="switch" data-switch="showTime" role="switch" aria-label="Ukazatel času"></button>
         </div>
       </div>
       <div id="cdBox" data-for="klasika">
         <div class="row">
-          <div><div class="title">Odpočet startu</div><div class="sub">Čas na přípravu, než začne časovač</div></div>
-          <button type="button" class="switch" data-switch="countdown" role="switch" aria-label="Odpočet startu"></button>
+          <div><div class="title">Odpočet před startem <button type="button" class="info" data-info="countdown" aria-label="Co to znamená: odpočet před startem"><i>i</i></button></div><div class="sub">Čas zaujmout pozici</div></div>
+          <button type="button" class="switch" data-switch="countdown" role="switch" aria-label="Odpočet před startem"></button>
         </div>
         <div id="cdDetail">
           <div class="row"><div class="title">Délka odpočtu</div><div class="stepper" data-step="countdownSec"></div></div>
@@ -318,20 +327,28 @@
   <div class="sheet-body">
     <section class="sec">
       <div class="row">
-        <div><div class="title">Hlas</div><div class="sub">Řekne nahlas, co kam dát</div></div>
+        <div><div class="title">Hlas <button type="button" class="info" data-info="voice" aria-label="Co to znamená: hlas"><i>i</i></button></div><div class="sub">Řekne nahlas, co kam dát</div></div>
         <button type="button" class="switch" data-switch="voice" role="switch" aria-label="Hlas"></button>
       </div>
       <button type="button" class="link-btn" id="testVoice">Vyzkoušet hlas</button>
       <p class="hint">Když hlas mlčí, zkontroluj hlasitost a vypni tichý režim.</p>
       <div class="row">
-        <div><div class="title">Povzbuzování</div><div class="sub">Občas přidá povzbuzovací hlášku</div></div>
+        <div><div class="title">Povzbuzování <button type="button" class="info" data-info="cheer" aria-label="Co to znamená: povzbuzování"><i>i</i></button></div><div class="sub">Občas přidá povzbuzovací hlášku</div></div>
         <button type="button" class="switch" data-switch="cheer" role="switch" aria-label="Povzbuzování"></button>
       </div>
       <div class="row">
-        <div><div class="title">Figurka</div><div class="sub">Při hře ukazuje, kde máš ruce a nohy</div></div>
+        <div><div class="title">Figurka <button type="button" class="info" data-info="figure" aria-label="Co to znamená: figurka"><i>i</i></button></div><div class="sub">Při hře ukazuje, kde máš ruce a nohy</div></div>
         <button type="button" class="switch" data-switch="figure" role="switch" aria-label="Figurka"></button>
       </div>
     </section>
+  </div>
+</dialog>
+
+<dialog id="info" aria-labelledby="infoTitle">
+  <div class="plain">
+    <h2 id="infoTitle"></h2>
+    <div id="infoBody"></div>
+    <button type="button" class="cta" data-close>Rozumím</button>
   </div>
 </dialog>
 
@@ -476,7 +493,7 @@
   const PREP_LOOK = { bg: DARK, fg: '#FFFFFF', btn: 'rgba(255,255,255,.10)' };
 
   const MODES = [
-    { id: 'klasika', text: 'Klasika', sub: 'Losuje bez konce' },
+    { id: 'klasika', text: 'Klasika', sub: 'Pokyny bez konce' },
     { id: 'vyzva',   text: 'Výzva',   sub: 'Tempo se zrychluje' },
     { id: 'parta',   text: 'Parta',   sub: 'Kdo spadne, vypadává' },
     { id: 'trenink', text: 'Trénink', sub: 'Kola lezení a pauzy' },
@@ -517,6 +534,7 @@
   const plural = (n, one, few, many) => n + ' ' + (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
   const changes = (n) => plural(n, 'změna', 'změny', 'změn');
   const mmss = (sec) => { const s = Math.round(sec); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const dur = (s) => s < 60 ? s + ' s' : s % 60 ? mmss(s) + ' min' : s / 60 + ' min';
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // =====================================================================
@@ -778,16 +796,18 @@
 
     // pruh s nastavením na úvodu
     const items = activeItems(), val = $('stripItemsVal');
+    $('stripItemsLabel').textContent = S.set === 'holds' ? 'Chyty ve hře' : 'Barvy ve hře';
+    $('itemsLead').textContent = S.set === 'holds' ? 'Vyber typy chytů, které máš na stěně.' : 'Vyber barvy, které máš na stěně nebo na zemi.';
     val.textContent = '';
     if (S.set === 'colors') {
       for (const c of items) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = c.bg; val.appendChild(d); }
       val.setAttribute('aria-label', items.map(i => i.text).join(', '));
     } else { val.textContent = items.length === HOLDS.length ? 'Všechny chyty' : plural(items.length, 'chyt', 'chyty', 'chytů'); val.removeAttribute('aria-label'); }
     const lv = byId(LEVELS, S.level);
-    const tempo = S.mode === 'timer' ? 'Každých ' + S.interval + ' s' : 'Klepnutím';
+    const tempo = S.mode === 'timer' ? 'Každých ' + S.interval + ' s' : 'Po klepnutí';
     const info = {
-      klasika: ['Změna', tempo], vyzva: ['Obtížnost', lv.text],
-      parta: ['Hráči', plural(S.players.length, 'hráč', 'hráči', 'hráčů')], trenink: ['Kola', S.rounds + '× ' + mmss(S.work)],
+      klasika: ['Další pokyn', tempo], vyzva: ['Obtížnost', lv.text],
+      parta: ['Hráči', plural(S.players.length, 'hráč', 'hráči', 'hráčů')], trenink: ['Kola', S.rounds + '× ' + dur(S.work) + (S.rounds > 1 ? ', pauza ' + dur(S.rest) : '')],
     }[S.game];
     $('stripModeLabel').textContent = info[0]; $('stripModeVal').textContent = info[1];
     $('stripAvVal').textContent = S.voice ? 'S hlasem' : 'Bez hlasu';
@@ -816,7 +836,7 @@
     $('cdBox').classList.toggle('hidden', S.game !== 'klasika' || S.mode !== 'timer');
     $('cdDetail').classList.toggle('hidden', !S.countdown);
     const dec = (n) => String(n).replace('.', ',');
-    $('levelHint').textContent = `První změna po ${dec(lv.from)} s, postupně se zrychlí až na ${dec(lv.min)} s. Čím těžší úroveň, tím déle na začátku držíš. Rekord se počítá zvlášť pro každou obtížnost, barvy, chyty a volné nohy.`;
+    $('levelHint').textContent = `První změna po ${dec(lv.from)} s, postupně se zrychlí až na ${dec(lv.min)} s. Čím těžší úroveň, tím déle na začátku držíš. Rekord se počítá zvlášť pro každou obtížnost, barvy, chyty a hru jen rukama.`;
     $('trainHint').textContent = 'Celkem ' + mmss(S.rounds * S.work + (S.rounds - 1) * S.rest) + '. V pauze appka přečte startovní pozici dalšího kola.';
   }
 
@@ -829,6 +849,42 @@
   }
   $('stripItems').addEventListener('click', () => openSettings('secItems'));
   $('stripMode').addEventListener('click', () => openSettings({ klasika: 'secTempo', vyzva: 'secVyzva', parta: 'secParta', trenink: 'secTrenink' }[S.game]));
+  // Vysvětlivky: ikonka „i“ vedle nastavení
+  const HOLD_INFO = {
+    madlo: 'Velký chyt, za který se pohodlně držíš celou rukou.', lista: 'Úzká hrana na bříška prstů.',
+    spodak: 'Držíš ho zespodu, dlaní nahoru.', oblina: 'Zaoblený chyt bez hrany, drží tě tření dlaně.',
+    stisk: 'Svíráš ho mezi palcem a prsty.', bocak: 'Držíš ho z boku a taháš do strany.', dirka: 'Otvor na jeden až tři prsty.',
+  };
+  const INFO = {
+    items: () => S.set === 'holds'
+      ? ['Chyty ve hře', 'Appka ti říká, jaký chyt máš kterou rukou chytit, třeba „levá ruka, lišta“. Vyber jen typy, které na stěně opravdu máš.', HOLDS.map(h => [h.text, HOLD_INFO[h.id]])]
+      : ['Barvy ve hře', 'Appka ti říká, na jakou barvu dát ruku nebo nohu, třeba „levá ruka, červená“. Vyber jen barvy, které na stěně nebo na zemi opravdu máš. Místo barev můžeš hrát i podle typu chytů.'],
+    mode: () => INFO[{ klasika: 'tempo', vyzva: 'level', parta: 'players', trenink: 'rounds' }[S.game]](),
+    av: () => ['Zvuk a obraz', 'Tady zapneš nebo vypneš hlas, povzbuzování a figurku, která při hře ukazuje, kde máš ruce a nohy.'],
+    level: () => ['Obtížnost', 'Pokyny chodí samy a pořád rychleji. Nejtěžší je držet dlouho, proto těžší úroveň začíná delším intervalem. Hraješ, dokud nespadneš, a počítá se, kolik změn vydržíš.', LEVELS.map(l => [l.text, 'Začíná na ' + l.from + ' s, zrychlí se až na ' + l.min + ' s.'])],
+    players: () => ['Hráči', 'Hrajete spolu a střídáte se na jednom telefonu. Appka řekne, kdo je na řadě a kam má dát ruku nebo nohu. Kdo spadne, vypadává. Poslední vyhrává.'],
+    rounds: () => ['Kola', 'Jedno kolo je lezení a po něm pauza. Během lezení chodí pokyny samy, v pauze si odpočineš a appka ti přečte, z jaké pozice začne další kolo.'],
+    feet: () => ['Jen ruce', 'Pokyny dostávají jen ruce. Nohy si dáš na jakýkoliv chyt nebo stup. Když je to vypnuté, řídí appka ruce i nohy.'],
+    startPos: () => ['Startovní pozice', 'Než hra začne, appka určí místo pro každou ruku a nohu. Zaujmeš pozici a teprve pak přijde první pokyn. Když je to vypnuté, začíná se rovnou prvním pokynem.'],
+    tempo: () => ['Další pokyn', 'Určuje, kdy appka řekne, co máš udělat dál.', S.game === 'trenink' ? [['Sám po čase', 'V Tréninku chodí pokyny vždy samy.']] : [['Po klepnutí', 'Další pokyn přijde, až někdo klepne na displej. Tempo si určujete sami.'], ['Sám po čase', 'Pokyny chodí samy. Telefon necháš ležet a lezeš.']]],
+    interval: () => ['Nový pokyn každých', 'Kolik sekund máš na jeden pokyn, než přijde další. Kratší čas znamená rychlejší hru, delší čas delší držení.'],
+    showTime: () => ['Ukazatel času', 'Nahoře na displeji ubývá proužek. Když zmizí, přijde další pokyn.'],
+    countdown: () => ['Odpočet před startem', 'Po startu máš čas položit telefon a zaujmout pozici. V posledních sekundách appka pípá, pak přijde první pokyn.'],
+    voice: () => ['Hlas', 'Každý pokyn uslyšíš nahlas, takže při lezení nemusíš koukat na telefon.'],
+    cheer: () => ['Povzbuzování', 'Po dvou až třech pokynech přidá hlas hlášku, třeba „Drž to!“.'],
+    figure: () => ['Figurka', 'Lezec při pohledu zezadu. Ukazuje, na jaké barvě nebo chytu máš kterou ruku a nohu. Rozmístění chytů je jen ilustrační, na stěně si vybereš nejbližší.'],
+  };
+  all('[data-info]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const [title, text, list] = INFO[b.dataset.info](), body = $('infoBody'), p = document.createElement('p');
+    $('infoTitle').textContent = title; p.textContent = text; body.replaceChildren(p);
+    if (list) {
+      const dl = document.createElement('dl');
+      for (const [k, v] of list) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
+      body.appendChild(dl);
+    }
+    $('info').showModal(); $('info').scrollTop = 0;
+  }));
   $('stripAv').addEventListener('click', () => { render(); $('av').showModal(); $('av').scrollTop = 0; });
   $('av').addEventListener('close', stopVoice);
   $('settings').addEventListener('close', () => { stopVoice(); render(); resetHero(true); });
@@ -1234,8 +1290,8 @@
     let text = '';
     if (waiting) text = 'Klepni, až budeš v pozici';
     else if (playing && !auto) text = 'Klepni kamkoliv pro další';
-    else if (playing && S.game !== 'vyzva') text = 'Změna každých ' + S.interval + ' s';
-    if (handsOnly() && playing && S.game === 'klasika') text = 'Nohy volně · ' + text;
+    else if (playing && S.game !== 'vyzva') text = 'Nový pokyn každých ' + S.interval + ' s';
+    if (handsOnly() && playing && S.game === 'klasika') text = 'Jen ruce · ' + text;
     $('bottomText').textContent = text;
     $('bottomText').style.marginBottom = playing && S.game === 'parta' ? '10px' : '';
     $('timebar').classList.toggle('hidden', !(playing && auto && (S.game === 'vyzva' || S.showTime)));

@@ -11,7 +11,7 @@ Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 - **Trénink**: kola lezení a pauzy podle času, v pauze přečte startovní pozici dalšího kola
 
 ## Funkce
-- Losuje **barvy** (9, výchozí 4) nebo **chyty** (madlo, lišta, spoďák, oblina, stisk, bočák, dírka); u chytů a s „Nohy volně“ jen ruce
+- Losuje **barvy** (9, výchozí 4) nebo **chyty** (madlo, lišta, spoďák, oblina, stisk, bočák, dírka); u chytů a s „Jen ruce“ jen ruce
 - Pravidla losu: stejná končetina nejvýš 2× po sobě, nikdy na položku, na které už je, déle čekající končetina má větší šanci
 - Figurka (pohled zezadu) ukazuje, na čem je která končetina. Umístění chytů je jen ilustrační. Jde vypnout.
 - Krok zpět (klepání a Parta), pauza zastaví a pak dopočítá zbytek intervalu
@@ -20,6 +20,7 @@ Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 - Výzva odkazem: kamarád dostane stejné pokyny a skóre k překonání (vše je v odkazu, bez serveru)
 - Parta: jméno hráče jde nahrát mikrofonem, hlas ho řekne před pokynem (uloženo jen v telefonu)
 - Rozložení pro tablet, televizi a projektor na šířku
+- Ikonka „i“ u každého nastavení otevře vysvětlení (texty v `INFO` v `index.html`)
 - Moje výkony: odehrané hry, změny, čas ve hře a rekordy (uloženo jen v telefonu)
 - Výsledek jde sdílet jako obrázek 1080×1920
 - Hlas: nahrávky Tomáše (`audio/`), záloha systémová syntéza. Povzbuzování po 2–3 změnách, jde vypnout
