@@ -59,7 +59,7 @@
   .numbers div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--dark-3); font-size: 17px; }
   .numbers dt { color: var(--muted); } .numbers dd { margin: 0; font-weight: 800; text-align: right; }
   .plain h3 { margin: 0; font-size: 19px; }
-  .hero { flex: 1 1 200px; min-height: 150px; max-height: 330px; width: 100%; display: block; margin: 2px 0 0; }
+  .hero { flex: 1 1 110px; min-height: 110px; max-height: 330px; width: 100%; display: block; margin: 2px 0 0; }
   .hero svg { width: 100%; height: 100%; display: block; }
   h1 { margin: 0; text-align: center; font-size: clamp(42px, 13.4vw, 66px); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -1.5px; line-height: .95; }
   .tagline { text-align: center; color: var(--muted); margin: 8px 0 16px; font-size: 16px; }
@@ -90,7 +90,7 @@
   .dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); flex: none; }
 
   .dock { position: sticky; bottom: 0; padding: 14px 0 calc(var(--bottom) + 10px); background: linear-gradient(to top, var(--dark) 82%, rgba(43,45,49,0)); }
-  footer { display: flex; justify-content: space-between; gap: 12px; padding: 0 2px calc(var(--bottom) + 14px); font-size: 14px; }
+  footer { position: relative; margin-top: calc(var(--bottom) * -1); display: flex; justify-content: space-between; gap: 12px; padding: 0 2px calc(var(--bottom) + 14px); font-size: 14px; }
   footer a, footer button { color: var(--muted); font-weight: 700; text-decoration: none; padding: 6px 0; }
 
   /* ---------- Panely ---------- */
@@ -654,7 +654,6 @@
     const order = ['ln', 'pn', 'lr', 'pr'];
     order.filter(id => id !== activeId && id[1] === 'n').forEach(limb);
     ops.push({ d: 'M127 122H173L163 186H137Z', fill: dim, stroke: dim, w: 17 });
-    ops.push({ d: 'M141 172H159V190Q150 197 141 190Z', fill: look.bg === DARK ? LIME : look.bg, stroke: look.bg, w: 4 });   // pytlík na magnézium
     ops.push({ d: 'M129 84A21 21 0 1 0 171 84A21 21 0 1 0 129 84Z', fill: dim, stroke: look.bg, w: 6 });
     order.filter(id => id !== activeId && id[1] === 'r').forEach(limb);
     if (activeId) limb(activeId);
