@@ -1,5 +1,5 @@
 // Zamotanec: offline mezipaměť. Při změně souborů zvýšit VERSION.
-const VERSION = 'zamotanec-v29';
+const VERSION = 'zamotanec-v30';
 const FILES = [
   './',
   './index.html',

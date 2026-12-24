@@ -103,6 +103,7 @@
   @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
   .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--dark); display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 12px; }
   .sheet-head h2, .plain h2 { margin: 0; font-size: 24px; font-weight: 900; font-style: italic; }
+  .plain h2:focus { outline: none; }
   .done { background: var(--lime); color: var(--dark); font-weight: 900; padding: 11px 18px; border-radius: 10px; text-transform: uppercase; font-size: 15px; }
   .sheet-body { padding: 0 20px calc(var(--bottom) + 28px); }
   .sec { padding: 18px 0; border-top: 1px solid var(--dark-3); }
@@ -358,7 +359,7 @@
 
 <dialog id="stats" aria-labelledby="statsTitle">
   <div class="plain">
-    <h2 id="statsTitle">Moje výkony</h2>
+    <h2 id="statsTitle" tabindex="-1">Moje výkony</h2>
     <dl class="numbers" id="totals"></dl>
     <h3>Rekordy ve Výzvě</h3>
     <dl class="numbers" id="recordList"></dl>
@@ -370,7 +371,7 @@
 
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="plain">
-    <h2 id="helpTitle">Jak se hraje</h2>
+    <h2 id="helpTitle" tabindex="-1">Jak se hraje</h2>
     <p>Appka vylosuje třeba „levá ruka, červená“. Dáš levou ruku na nejbližší červený chyt nebo pole a držíš. Ostatní končetiny zůstávají, kde jsou, dokud na ně nepřijde řada.</p>
     <ul>
       <li><b>Klasika:</b> losuje, dokud tě to baví.</li>
@@ -912,14 +913,21 @@
     $('wipe').classList.toggle('hidden', !totals.games && !rows.length);
     $('wipe').textContent = 'Smazat výkony';
   }
-  $('statsBtn').addEventListener('click', () => { renderStats(); $('stats').showModal(); });
+  // Prohlížeč po otevření označí první tlačítko a sjede k němu; označíme nadpis a zůstaneme nahoře.
+  function openAtTop(id) {
+    const d = $(id);
+    d.showModal();
+    d.querySelector('h2').focus({ preventScroll: true });
+    d.scrollTop = 0;
+  }
+  $('statsBtn').addEventListener('click', () => { renderStats(); openAtTop('stats'); });
   $('wipe').addEventListener('click', () => {
     if ($('wipe').textContent !== 'Opravdu smazat vše?') { $('wipe').textContent = 'Opravdu smazat vše?'; return; }
     for (const k in totals) totals[k] = 0;
     for (const k in records) delete records[k];
     write(STATS_KEY, totals); write(RECORD_KEY, records); renderStats(); render();
   });
-  $('helpBtn').addEventListener('click', () => $('help').showModal());
+  $('helpBtn').addEventListener('click', () => openAtTop('help'));
   $('shareApp').addEventListener('click', async () => {
     const b = $('shareApp');
     try {
@@ -1575,7 +1583,7 @@
   // =====================================================================
   render(); resetHero(false);
   window.addEventListener('hashchange', checkDuel);
-  if (!checkDuel() && !read(SEEN_KEY, false)) { write(SEEN_KEY, true); $('help').showModal(); }
+  if (!checkDuel() && !read(SEEN_KEY, false)) { write(SEEN_KEY, true); openAtTop('help'); }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
