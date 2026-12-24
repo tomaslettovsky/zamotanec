@@ -17,6 +17,10 @@ Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 - Krok zpět (klepání a Parta), pauza zastaví a pak dopočítá zbytek intervalu
 - Klepnutí s časovačem zopakuje poslední pokyn hlasem
 - Ovládání klávesnicí nebo prezentérem: mezerník / šipka vpravo / PageDown = další, šipka vlevo / PageUp = zpět, Esc = konec
+- Výzva odkazem: kamarád dostane stejné pokyny ve stejném tempu a skóre k překonání (vše je v odkazu, bez serveru)
+- Parta: jméno hráče jde nahrát mikrofonem, hlas ho řekne před pokynem (uloženo jen v telefonu)
+- Rozložení pro tablet, televizi a projektor na šířku
+- Moje výkony: odehrané hry, změny, čas ve hře a rekordy (uloženo jen v telefonu)
 - Výsledek jde sdílet jako obrázek 1080×1920
 - Hlas: nahrávky Tomáše (`audio/`), záloha systémová syntéza. Povzbuzování po 2–3 změnách, sprostá hláška jen se zapnutým „Drsné hlášky“
 - Displej drží rozsvícený Screen Wake Lock API a záložní video

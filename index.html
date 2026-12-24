@@ -54,6 +54,11 @@
   .bar { display: flex; align-items: center; justify-content: space-between; }
   .bar img { display: block; width: 150px; height: auto; }
   .round { width: 44px; height: 44px; border-radius: 50%; background: var(--dark-2); display: grid; place-items: center; font-weight: 900; font-size: 20px; }
+  .bar-btns { display: flex; gap: 8px; } .round svg.ico { width: 22px; height: 22px; stroke-width: 3; }
+  .numbers { margin: 14px 0 22px; padding: 0; }
+  .numbers div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--dark-3); font-size: 17px; }
+  .numbers dt { color: var(--muted); } .numbers dd { margin: 0; font-weight: 800; text-align: right; }
+  .plain h3 { margin: 0; font-size: 19px; }
   .hero { flex: 1 1 200px; min-height: 150px; max-height: 330px; width: 100%; display: block; margin: 2px 0 0; }
   .hero svg { width: 100%; height: 100%; display: block; }
   h1 { margin: 0; text-align: center; font-size: clamp(42px, 13.4vw, 66px); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -1.5px; line-height: .95; }
@@ -185,9 +190,29 @@
   @media (orientation: landscape) and (max-height: 520px) {
     .words + .fig { display: block; flex: 1 1 0; height: 100%; }
     .stage:not(.is-prep) { flex-direction: row; justify-content: center; gap: 24px; }
-    .limb { font-size: 15vh; font-size: 17dvh; } .item { font-size: 11vh; }
-    .count { font-size: 60px; } .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tile .t-item { font-size: 22px; }
+    .topbar { padding-top: calc(var(--top) + 6px); } .icon-btn { width: 44px; height: 44px; }
+    .stage { padding: 0 16px; }
+    .who { font-size: 7vh; margin-bottom: 2px; } .limb { font-size: 16vh; } .item { font-size: 9vh; margin-top: 6px; padding: 2px 18px; border-width: 4px; }
+    .bottombar { padding-bottom: calc(var(--bottom) + 8px); display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .bottombar p { margin: 0 !important; font-size: 14px; } .fall { width: auto; padding: 10px 34px; font-size: 16px; }
+    .count { font-size: 60px; } .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tile .t-item { font-size: 18px; }
   }
+  /* Tablet na šířku, televize, projektor */
+  @media (min-width: 800px) and (min-height: 521px) and (orientation: landscape) {
+    .stage { padding: 20px 4vw; }
+    .stage:not(.is-prep) { flex-direction: row; justify-content: center; gap: 4vw; }
+    .words { margin: auto 0; flex: 0 1 auto; }
+    .limb { font-size: min(12vw, 25vh); } .item { font-size: min(7vw, 14vh); padding: 6px 34px; } .who { font-size: min(5vw, 10vh); }
+    .words + .fig { flex: 0 1 38vw; max-width: none; height: 100%; }
+    .prep { max-width: 1500px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; column-gap: 4vw; align-items: center; }
+    .prep-title { font-size: min(3.4vw, 6vh); } .count { font-size: min(18vw, 34vh); grid-column: 1; grid-row: 2; }
+    .prep .fig { grid-column: 2; grid-row: 1 / 4; height: 100%; max-width: none; }
+    .prep-title, .tiles { grid-column: 1; } .tiles { grid-row: 3; }
+    .tile { padding: 2.4vh 8px; } .tile .t-limb { font-size: 2.6vh; } .tile .t-item { font-size: min(2.6vw, 5.4vh, 36px); }
+    .status, .bottombar p { font-size: 22px; } .fall { margin: 0 auto; }
+  }
+  .player .rec.has { color: var(--lime); }
+  .player .rec.on { background: #E53935; color: #fff; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -197,7 +222,10 @@
 <main id="home">
   <div class="bar">
     <a href="https://kurzyvenku.cz" target="_blank" rel="noopener" aria-label="Web Kurzy venku"><img src="img/logo-kurzy-venku.png" alt="Kurzy venku"></a>
-    <button type="button" class="round" id="helpBtn" aria-label="Jak se hraje">?</button>
+    <div class="bar-btns">
+      <button type="button" class="round" id="statsBtn" aria-label="Moje výkony"><svg class="ico" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg></button>
+      <button type="button" class="round" id="helpBtn" aria-label="Jak se hraje">?</button>
+    </div>
   </div>
   <button type="button" class="hero" id="hero" aria-label="Zamotat figurku"><svg viewBox="0 0 300 300" aria-hidden="true"></svg></button>
   <h1>Zamotanec</h1>
@@ -227,6 +255,7 @@
       <h3>Hráči</h3>
       <div id="players"></div>
       <button type="button" class="link-btn" id="addPlayer">Přidat hráče</button>
+      <p class="hint" id="recHint">Klepni na mikrofon a řekni jméno. Hlas ho pak přečte před pokynem. Nahrávka zůstane jen v tomto telefonu.</p>
     </section>
     <section class="sec" data-for="trenink" id="secTrenink">
       <h3>Kola</h3>
@@ -302,6 +331,18 @@
   </div>
 </dialog>
 
+<dialog id="stats" aria-labelledby="statsTitle">
+  <div class="plain">
+    <h2 id="statsTitle">Moje výkony</h2>
+    <dl class="numbers" id="totals"></dl>
+    <h3>Rekordy ve Výzvě</h3>
+    <dl class="numbers" id="recordList"></dl>
+    <p class="hint" id="noRecords">Zatím žádný. Zahraj si Výzvu a zapíše se sem.</p>
+    <button type="button" class="cta" data-close>Zavřít</button>
+    <button type="button" class="link-btn" id="wipe">Smazat výkony</button>
+  </div>
+</dialog>
+
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="plain">
     <h2 id="helpTitle">Jak se hraje</h2>
@@ -359,6 +400,18 @@
   </div>
 </dialog>
 
+<dialog id="duelDlg" aria-labelledby="duelTitle">
+  <div class="plain">
+    <h2 id="duelTitle">Máš tu výzvu</h2>
+    <p id="duelText"></p>
+    <p>Budeš mít úplně stejné pokyny ve stejném tempu.</p>
+    <div class="r-actions">
+      <button type="button" class="cta" id="duelGo">Přijmout výzvu</button>
+      <button type="button" class="cta quiet" data-close>Teď ne</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- ======================= VÝSLEDEK ======================= -->
 <section id="result" class="hidden">
   <div class="confetti" id="confetti" aria-hidden="true"></div>
@@ -370,6 +423,7 @@
   <ol class="rank" id="rank"></ol>
   <div class="r-actions">
     <button type="button" class="cta" id="againBtn">Hrát znovu</button>
+    <button type="button" class="cta quiet" id="duelBtn">Vyzvat kamaráda</button>
     <button type="button" class="cta quiet" id="shareRes">Sdílet výsledek</button>
     <button type="button" class="cta quiet" id="homeBtn">Zpět na úvod</button>
   </div>
@@ -444,13 +498,16 @@
     soundOff: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
     pause:    '<svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',
     play:     '<svg class="ico" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
+    mic:      '<svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     cross:    '<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
 
   const $ = (id) => document.getElementById(id);
   const all = (sel) => [...document.querySelectorAll(sel)];
   const byId = (list, id) => list.find(x => x.id === id);
-  const rnd = (list) => list[Math.floor(Math.random() * list.length)];
+  const rnd = (list, rand = Math.random) => list[Math.floor(rand() * list.length)];
+  // Generátor se semínkem (mulberry32): stejné číslo = stejný sled pokynů.
+  const seeded = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const plural = (n, one, few, many) => n + ' ' + (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
   const changes = (n) => plural(n, 'změna', 'změny', 'změn');
@@ -464,6 +521,7 @@
   const read = (key, def) => { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch (e) { return def; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} };
 
+  let duel = null, ownSettings = null;   // rozehraná výzva od kamaráda a odložené vlastní nastavení
   const S = {
     game: 'klasika', set: 'colors', colors: ['red', 'yellow', 'green', 'blue'], holds: HOLDS.map(h => h.id),
     feetFree: false, startPos: true, mode: 'tap', interval: 15, countdown: false, countdownSec: 15,
@@ -496,7 +554,7 @@
       if (p.length >= 2) S.players = p;
     }
   }
-  const save = () => write(STORE_KEY, S);
+  const save = () => write(STORE_KEY, ownSettings ? { ...JSON.parse(ownSettings), voice: S.voice } : S);
   const itemList = () => S.set === 'holds' ? HOLDS : COLORS;
   const activeItems = () => itemList().filter(x => S[S.set].includes(x.id));
   const handsOnly = () => S.set === 'holds' || S.feetFree;
@@ -601,12 +659,12 @@
   const heroFig = new Figure($('hero')), prepFig = new Figure($('prepFig')), playFig = new Figure($('playFig')), resFig = new Figure($('resFig'));
   const HERO_LOOK = { bg: DARK, fg: '#FFFFFF', accent: LIME };
 
-  function randomBody() {
+  function randomBody(rand = Math.random) {
     const body = {}, items = activeItems();
-    for (const l of activeLimbs()) body[l.id] = { item: rnd(items).id, xy: pickSpot(l.id, body) };
+    for (const l of activeLimbs()) body[l.id] = { item: rnd(items, rand).id, xy: pickSpot(l.id, body) };
     const ids = Object.keys(body);
     if (ids.length > 2 && ids.every(k => body[k].item === body[ids[0]].item))   // ne všechny končetiny na stejném
-      body[rnd(ids)].item = rnd(items.filter(i => i.id !== body[ids[0]].item)).id;
+      body[rnd(ids, rand)].item = rnd(items.filter(i => i.id !== body[ids[0]].item), rand).id;
     return body;
   }
 
@@ -685,15 +743,24 @@
       const del = document.createElement('button');
       del.type = 'button'; del.innerHTML = ICONS.cross; del.disabled = S.players.length <= 2;
       del.setAttribute('aria-label', 'Odebrat hráče ' + (i + 1));
-      del.addEventListener('click', () => { S.players.splice(i, 1); save(); renderPlayers(); render(); });
-      row.append(input, del); box.appendChild(row);
+      del.addEventListener('click', () => { if (recording) return; S.players.splice(i, 1); nameClips.splice(i, 1); saveNames(); save(); renderPlayers(); render(); });
+      if (canRecord) {
+        const rec = document.createElement('button');
+        rec.type = 'button'; rec.className = 'rec' + (nameClips[i] ? ' has' : ''); rec.innerHTML = ICONS.mic;
+        rec.setAttribute('aria-label', (nameClips[i] ? 'Přenahrát jméno hráče ' : 'Nahrát jméno hráče ') + (i + 1));
+        rec.addEventListener('click', () => recordName(i, rec));
+        row.append(input, rec, del);
+      } else row.append(input, del);
+      box.appendChild(row);
     });
+    $('recHint').classList.toggle('hidden', !canRecord);
     $('addPlayer').classList.toggle('hidden', S.players.length >= MAX_PLAYERS);
   }
   $('addPlayer').addEventListener('click', () => {
     let n = S.players.length + 1;
     while (S.players.includes('Hráč ' + n)) n++;
-    S.players.push('Hráč ' + n); save(); renderPlayers(); render();
+    if (recording) return;
+    S.players.push('Hráč ' + n); nameClips.length = S.players.length; save(); renderPlayers(); render();
   });
 
   function render() {
@@ -756,6 +823,32 @@
   $('stripItems').addEventListener('click', () => openSettings('secItems'));
   $('stripMode').addEventListener('click', () => openSettings({ klasika: 'secTempo', vyzva: 'secVyzva', parta: 'secParta', trenink: 'secTrenink' }[S.game]));
   $('settings').addEventListener('close', () => { stopVoice(); render(); resetHero(true); });
+  const STATS_KEY = 'zamotanec-stats', totals = { games: 0, changes: 0, secs: 0 };
+  { const t = read(STATS_KEY, {}) || {}; for (const k in totals) if (Number.isFinite(t[k]) && t[k] > 0) totals[k] = t[k]; }
+  function renderStats() {
+    const fillList = (el, rows) => {
+      el.textContent = '';
+      for (const [k, v] of rows) { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; d.append(a, b); el.appendChild(d); }
+    };
+    const min = Math.floor(totals.secs / 60), time = min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min';
+    fillList($('totals'), [['Odehrané hry', totals.games], ['Vylosované změny', totals.changes], ['Čas ve hře', time]]);
+    const rows = [];
+    for (const l of LEVELS) for (const [set, name] of [['colors', 'barvy'], ['holds', 'chyty']]) for (const h of ['vse', 'ruce']) {
+      const v = records[[l.id, set, h].join('-')];
+      if (v) rows.push([l.text + ', ' + name + (h === 'ruce' && set === 'colors' ? ', jen ruce' : ''), changes(v)]);
+    }
+    fillList($('recordList'), rows);
+    $('noRecords').classList.toggle('hidden', rows.length > 0);
+    $('wipe').classList.toggle('hidden', !totals.games && !rows.length);
+    $('wipe').textContent = 'Smazat výkony';
+  }
+  $('statsBtn').addEventListener('click', () => { renderStats(); $('stats').showModal(); });
+  $('wipe').addEventListener('click', () => {
+    if ($('wipe').textContent !== 'Opravdu smazat vše?') { $('wipe').textContent = 'Opravdu smazat vše?'; return; }
+    for (const k in totals) totals[k] = 0;
+    for (const k in records) delete records[k];
+    write(STATS_KEY, totals); write(RECORD_KEY, records); renderStats(); render();
+  });
   $('helpBtn').addEventListener('click', () => $('help').showModal());
   $('shareApp').addEventListener('click', async () => {
     const b = $('shareApp');
@@ -820,6 +913,67 @@
       t += src.buffer.duration;
     }
   }
+  // Nahrávky jmen hráčů: jen v tomto telefonu (localStorage), pořadí jako S.players
+  const NAMES_KEY = 'zamotanec-names', REC_SEC = 2;
+  const canRecord = !!(AC && window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const nameClips = [];
+  let recording = false;
+  { const saved = read(NAMES_KEY, []); if (Array.isArray(saved)) S.players.forEach((p, i) => { nameClips[i] = typeof saved[i] === 'string' && saved[i].startsWith('data:') ? saved[i] : null; }); }
+  const saveNames = () => { write(NAMES_KEY, S.players.map((p, i) => nameClips[i] || null)); loadNames(); };
+  // Ořízne ticho a srovná hlasitost
+  function tidy(buf) {
+    const d = buf.getChannelData(0), peak = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    if (peak < .02) return null;
+    let a = 0, b = d.length - 1;
+    while (a < b && Math.abs(d[a]) < peak * .12) a++;
+    while (b > a && Math.abs(d[b]) < peak * .08) b--;
+    a = Math.max(0, a - Math.round(buf.sampleRate * .08)); b = Math.min(d.length, b + Math.round(buf.sampleRate * .15));
+    const out = actx.createBuffer(1, b - a, buf.sampleRate), o = out.getChannelData(0);
+    for (let i = 0; i < o.length; i++) o[i] = d[a + i] * .8 / peak;
+    return out;
+  }
+  const decode = async (url) => tidy(await new Promise((ok, fail) => fetch(url).then(r => r.arrayBuffer()).then(x => actx.decodeAudioData(x, ok, fail)).catch(fail)));
+  function loadNames() {
+    for (let i = 0; i < MAX_PLAYERS; i++) {
+      delete buffers['name-' + i];
+      const clip = nameClips[i];
+      if (clip && actx) decode(clip).then(b => { if (b && nameClips[i] === clip) buffers['name-' + i] = b; }).catch(() => {});
+    }
+  }
+  async function recordName(i, btn) {
+    if (recording) return;
+    recording = true;
+    stopVoice(); unlockAudio();
+    const say = (t) => { $('recHint').textContent = t; };
+    let stream = null;
+    try {
+      if (navigator.audioSession) try { navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream), chunks = [];
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      const done = new Promise((ok, fail) => { rec.onstop = ok; rec.onerror = fail; });
+      btn.classList.add('on'); say('Nahrávám, řekni jméno.');
+      rec.start(); setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, REC_SEC * 1000);
+      await done;
+      const blob = new Blob(chunks, { type: rec.mimeType });
+      const url = await new Promise((ok, fail) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = fail; f.readAsDataURL(blob); });
+      const buf = await decode(url);
+      if (!buf) say('Nic nebylo slyšet. Zkus to znovu blíž k mikrofonu.');
+      else {
+        nameClips[i] = url; saveNames(); buffers['name-' + i] = buf;
+        say('Uloženo. Dalším klepnutím na mikrofon jméno přenahraješ.');
+        playClips([{ key: 'name-' + i }]);
+      }
+    } catch (e) {
+      say(e && e.name === 'NotAllowedError' ? 'Mikrofon není povolený. Povol ho pro tuhle stránku v nastavení prohlížeče.' : 'Nahrávání se nepovedlo. Zkus to znovu.');
+    }
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {}
+    recording = false;
+    renderPlayers();
+  }
+  loadNames();
+
   function pickVoice() {
     if (!synth) return;
     const v = synth.getVoices();
@@ -842,13 +996,15 @@
     stopVoice();
     if (!S.voice) return;
     const parts = [{ key: clipKey(limb) }, { key: clipKey(item), gapBefore: GAP }];
+    const nameKey = G && S.game === 'parta' ? 'name-' + G.turn : '';
+    if (buffers[nameKey]) { parts[0].gapBefore = .2; parts.unshift({ key: nameKey }); }
     let cheer = null;
     if (allowCheer && S.cheer && ++sinceCheer >= nextCheerAt) {
       const c = rnd(CHEERS.filter(x => x.id !== lastCheer && (S.rude || !x.rude)));
       const withCheer = parts.concat({ key: c.id, gapBefore: CHEER_GAP });
       // S časovačem jen když se hláška vejde před další změnu; jinak se zkusí příště.
       if (withCheer.every(p => buffers[p.key]) && (seconds == null || clipsLength(withCheer) + CHEER_MARGIN <= seconds)) {
-        parts.push(withCheer[2]); cheer = c;
+        parts.push(withCheer[withCheer.length - 1]); cheer = c;
       }
     }
     if (playClips(parts) === null) speak(limb.text + ', ' + item.text.toLowerCase() + '.');
@@ -920,6 +1076,39 @@
   // left = sekundy do konce fáze (null = čeká na klepnutí). Pauza hodiny zastaví.
   // =====================================================================
   const gameEl = $('game');
+  // Výzva odkazem: #vyzva=obtížnost.barvy|chyty.položky.nohy.semínko.skóre
+  function duelLink() {
+    const mask = itemList().reduce((m, it, i) => m | (S[S.set].includes(it.id) ? 1 << i : 0), 0);
+    return location.origin + location.pathname + '#vyzva=' + [S.level, S.set, mask, handsOnly() ? 1 : 0, R.seed, R.score].join('.');
+  }
+  function parseDuel(hash) {
+    const m = /^#vyzva=([a-z]+)\.(colors|holds)\.(\d{1,4})\.([01])\.(\d{1,10})\.(\d{1,4})$/.exec(hash);
+    if (!m || !byId(LEVELS, m[1])) return null;
+    const ids = (m[2] === 'holds' ? HOLDS : COLORS).filter((x, i) => Number(m[3]) & (1 << i)).map(x => x.id);
+    return ids.length < MIN_ITEMS ? null : { level: m[1], set: m[2], ids, feetFree: m[4] === '1', seed: Number(m[5]), score: Number(m[6]) };
+  }
+  function checkDuel() {
+    const d = parseDuel(location.hash);
+    if (!location.hash.startsWith('#vyzva=')) return false;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!d || G) return false;
+    $('duelText').textContent = `Kamarád vydržel ${changes(d.score)} na obtížnost ${byId(LEVELS, d.level).text}. Dáš víc?`;
+    $('duelGo').onclick = () => {
+      $('duelDlg').close();
+      if (!ownSettings) ownSettings = JSON.stringify(S);     // po výzvě se vrátí vlastní nastavení
+      Object.assign(S, { game: 'vyzva', level: d.level, set: d.set, [d.set]: d.ids, feetFree: d.feetFree });
+      duel = d; start();
+    };
+    all('dialog[open]').forEach(x => x.close());
+    if (!$('result').classList.contains('hidden')) goHome();
+    $('duelDlg').showModal();
+    return true;
+  }
+  function endDuel() {
+    duel = null;
+    if (ownSettings) { const v = S.voice; Object.assign(S, JSON.parse(ownSettings), { voice: v }); ownSettings = null; save(); }
+  }
+
   let G = null, clockId = 0, lastTick = 0;
 
   const cur = () => G.players[G.turn];
@@ -936,10 +1125,10 @@
     const recent = p.hist.slice(-MAX_SAME_LIMB);
     const blocked = recent.length === MAX_SAME_LIMB && recent.every(x => x === recent[0]) ? recent[0] : null;
     const pool = activeLimbs().filter(l => l.id !== blocked).map(l => ({ l, w: p.hist.length - p.hist.lastIndexOf(l.id) }));
-    let r = Math.random() * pool.reduce((s, x) => s + x.w, 0);
+    let r = G.rand() * pool.reduce((s, x) => s + x.w, 0);
     const limb = (pool.find(x => (r -= x.w) < 0) || pool[pool.length - 1]).l;
     const held = p.body[limb.id] && p.body[limb.id].item;
-    return { limb, item: rnd(activeItems().filter(i => i.id !== held)) };
+    return { limb, item: rnd(activeItems().filter(i => i.id !== held), G.rand) };
   }
 
   function snapshot() {
@@ -1052,7 +1241,9 @@
   function tick() {
     const now = performance.now(), dt = Math.min(1, (now - lastTick) / 1000);   // na pozadí hodiny nepředběhnou
     lastTick = now;
-    if (!G || G.paused || $('fallDlg').open || G.left === null) return;
+    if (!G || G.paused || $('fallDlg').open) return;
+    if (G.phase === 'play') G.played += dt;
+    if (G.left === null) return;
     const before = Math.ceil(G.left);
     G.left -= dt;
     if (G.phase === 'play' && S.game === 'trenink') {
@@ -1088,8 +1279,9 @@
     G = {
       players: names.map(name => ({ name, body: {}, hist: [], out: false })),
       turn: 0, count: 0, phase: 'play', left: null, total: null, last: null, order: [], undo: [],
-      paused: false, round: 1, workLeft: S.work, climbed: 0, cd: null, readDone: false, skipAdvance: false,
+      paused: false, round: 1, workLeft: S.work, climbed: 0, cd: null, readDone: false, skipAdvance: false, rand: Math.random, played: 0,
     };
+    if (S.game === 'vyzva') { G.seed = duel ? duel.seed : Math.floor(Math.random() * 1e9); G.rand = seeded(G.seed); }
     sinceCheer = 0; nextCheerAt = cheerGap(); lastCheer = null;
     $('home').classList.add('hidden'); $('result').classList.add('hidden'); gameEl.classList.remove('hidden');
     window.scrollTo(0, 0);
@@ -1101,7 +1293,7 @@
     else if (S.game === 'klasika' && S.mode === 'timer' && S.countdown) G.cd = S.countdownSec;
 
     if (usePos) {
-      cur().body = randomBody();
+      cur().body = randomBody(G.rand);
       const len = announceStart(cur().body);
       if (G.cd) setPhase('read', len + .3);
       else setPhase('start', isAuto() ? Math.max(S.interval, len + 1) : null);
@@ -1112,13 +1304,16 @@
     clearInterval(clockId); clockId = setInterval(tick, 50);
   }
   function endGame() {
+    if (G && G.count) {
+      totals.games++; totals.changes += G.count; totals.secs += Math.round(G.played); write(STATS_KEY, totals);
+    }
     clearInterval(clockId); stopVoice(); releaseAwake();
     document.documentElement.style.backgroundColor = document.body.style.backgroundColor = '';
     gameEl.classList.add('hidden');
     window.scrollTo(0, 0);
   }
   function goHome() {
-    endGame(); G = null;
+    endGame(); G = null; endDuel();
     $('confetti').textContent = '';
     $('result').classList.add('hidden'); $('home').classList.remove('hidden');
     render(); resetHero(false);
@@ -1192,7 +1387,7 @@
   let R = null, shareBlob = null, shareToken = 0;
   function finish() {
     endGame();
-    R = { game: S.game, body: cur().body, order: G.order, count: G.count, climbed: G.climbed, score: Math.max(0, G.count - 1), key: recordKey(), best: records[recordKey()] || 0 };
+    R = { game: S.game, body: cur().body, order: G.order, count: G.count, climbed: G.climbed, score: Math.max(0, G.count - 1), seed: G.seed, key: recordKey(), best: records[recordKey()] || 0 };
     G = null;
     $('result').classList.remove('hidden');
     renderResult(true);
@@ -1207,6 +1402,12 @@
       sub = isBest ? (R.best ? 'Předchozí rekord: ' + changes(R.best) + '.' : 'První zapsaný. Teď ho překonej.')
         : R.score === R.best && R.best ? 'Vyrovnaný rekord.' : R.best ? 'Do rekordu chybí ' + changes(R.best - R.score) + '.' : 'Zkus to znovu, první změna je nejtěžší.';
       party = isBest;
+      if (duel) {
+        const diff = R.score - duel.score;
+        title = diff > 0 ? 'Výzva vyhraná' : diff === 0 ? 'Remíza' : 'Výzva prohraná';
+        sub = 'Kamarád: ' + changes(duel.score) + '. ' + (isBest ? 'A máš nový rekord.' : diff < 0 ? 'Chce to odvetu.' : 'Pošli mu to zpátky.');
+        party = diff > 0 || isBest;
+      }
     } else if (R.game === 'parta') {
       title = 'Vítěz'; big = R.order[0]; sub = 'Hra měla ' + changes(R.count) + '.'; party = true;
     } else {
@@ -1216,6 +1417,7 @@
     R.title = title; R.big = big;
     $('rTitle').textContent = title; $('rBig').textContent = big; $('rSub').textContent = sub;
     $('rFix').classList.toggle('hidden', R.game !== 'vyzva' || R.score === 0);
+    $('duelBtn').classList.toggle('hidden', R.game !== 'vyzva' || R.score === 0);
     $('rank').textContent = '';
     if (R.game === 'parta') R.order.forEach((n, i) => {
       const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
@@ -1237,6 +1439,13 @@
   $('rFix').addEventListener('click', () => { R.score--; renderResult(false); });
   $('againBtn').addEventListener('click', () => { $('confetti').textContent = ''; start(); });
   $('homeBtn').addEventListener('click', goHome);
+  $('duelBtn').addEventListener('click', async () => {
+    const url = duelLink(), b = $('duelBtn');
+    try {
+      if (navigator.share) await navigator.share({ title: 'Zamotanec', text: `Zamotanec: ${changes(R.score)}. Dáš víc?`, url });
+      else { await navigator.clipboard.writeText(url); b.textContent = 'Odkaz zkopírován'; setTimeout(() => { b.textContent = 'Vyzvat kamaráda'; }, 1800); }
+    } catch (e) { /* zrušeno */ }
+  });
 
   const logo = new Image(); logo.src = 'img/logo-kurzy-venku.png';
   // Obrázek na výšku (stories). Připraví se předem, aby sdílení šlo hned z klepnutí.
@@ -1282,7 +1491,8 @@
 
   // =====================================================================
   render(); resetHero(false);
-  if (!read(SEEN_KEY, false)) { write(SEEN_KEY, true); $('help').showModal(); }
+  window.addEventListener('hashchange', checkDuel);
+  if (!checkDuel() && !read(SEEN_KEY, false)) { write(SEEN_KEY, true); $('help').showModal(); }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
