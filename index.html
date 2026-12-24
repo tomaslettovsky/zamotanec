@@ -72,7 +72,7 @@
   .mode[aria-checked="true"] span { color: var(--dark); }
 
   .strip { margin: 8px 0 0; }
-  .strip button { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 4px; text-align: left; border-bottom: 1px solid var(--dark-3); }
+  .strip button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 4px; text-align: left; border-bottom: 1px solid var(--dark-3); }
   .strip button > span:first-child { color: var(--muted); font-size: 15px; flex: none; }
   .strip .val { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; text-align: right; }
   .strip svg.ico { width: 18px; height: 18px; color: var(--muted); flex: none; }
@@ -186,8 +186,8 @@
 
   @media (max-height: 620px) {
     #game .prep .fig, .words + .fig { display: none; }
-    .hero { min-height: 120px; flex-basis: 120px; }
   }
+  @media (max-height: 740px) { .hero { min-height: 110px; flex-basis: 110px; } .mode { min-height: 60px; padding: 9px 14px; } .tagline { margin: 6px 0 12px; } }
   @media (orientation: landscape) and (max-height: 520px) {
     .words + .fig { display: block; flex: 1 1 0; height: 100%; }
     .stage:not(.is-prep) { flex-direction: row; justify-content: center; gap: 24px; }
@@ -235,6 +235,7 @@
   <div class="strip">
     <button type="button" id="stripItems"><span>Losuje se</span><span class="val" id="stripItemsVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" id="stripMode"><span id="stripModeLabel"></span><span class="val" id="stripModeVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" id="stripAv"><span>Zvuk a obraz</span><span class="val" id="stripAvVal"></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <div class="dock"><button type="button" class="cta" id="startBtn">Start</button></div>
   <footer>
@@ -309,8 +310,13 @@
         </div>
       </div>
     </section>
+  </div>
+</dialog>
+
+<dialog id="av" aria-labelledby="avTitle">
+  <div class="sheet-head"><h2 id="avTitle">Zvuk a obraz</h2><button type="button" class="done" data-close>Hotovo</button></div>
+  <div class="sheet-body">
     <section class="sec">
-      <h3>Zvuk a obraz</h3>
       <div class="row">
         <div><div class="title">Hlas</div><div class="sub">Řekne nahlas, co kam dát</div></div>
         <button type="button" class="switch" data-switch="voice" role="switch" aria-label="Hlas"></button>
@@ -784,6 +790,7 @@
       parta: ['Hráči', plural(S.players.length, 'hráč', 'hráči', 'hráčů')], trenink: ['Kola', S.rounds + '× ' + mmss(S.work)],
     }[S.game];
     $('stripModeLabel').textContent = info[0]; $('stripModeVal').textContent = info[1];
+    $('stripAvVal').textContent = S.voice ? 'S hlasem' : 'Bez hlasu';
 
     // panel nastavení
     all('#settings [data-for]').forEach(el => el.classList.toggle('hidden', !el.dataset.for.split(' ').includes(S.game)));
@@ -822,6 +829,8 @@
   }
   $('stripItems').addEventListener('click', () => openSettings('secItems'));
   $('stripMode').addEventListener('click', () => openSettings({ klasika: 'secTempo', vyzva: 'secVyzva', parta: 'secParta', trenink: 'secTrenink' }[S.game]));
+  $('stripAv').addEventListener('click', () => { render(); $('av').showModal(); $('av').scrollTop = 0; });
+  $('av').addEventListener('close', stopVoice);
   $('settings').addEventListener('close', () => { stopVoice(); render(); resetHero(true); });
   const STATS_KEY = 'zamotanec-stats', totals = { games: 0, changes: 0, secs: 0 };
   { const t = read(STATS_KEY, {}) || {}; for (const k in totals) if (Number.isFinite(t[k]) && t[k] > 0) totals[k] = t[k]; }
