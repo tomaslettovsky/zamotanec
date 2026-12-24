@@ -105,8 +105,9 @@
   .safety p { margin: 0; }
 
   .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; background: var(--dark-2); padding: 5px; border-radius: 12px; }
-  .segmented button { padding: 13px 4px; border-radius: 8px; font-weight: 800; font-size: 16px; color: var(--muted); }
+  .segmented button { white-space: nowrap; padding: 13px 4px; border-radius: 8px; font-weight: 800; font-size: 16px; color: var(--muted); }
   .segmented button[aria-pressed="true"] { background: var(--lime); color: var(--dark); }
+  #levels { grid-auto-columns: auto; } #levels button { font-size: clamp(14px, 4.2vw, 16px); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--muted); border: 2px solid var(--dark-3); }
   .chip[aria-pressed="true"] { color: #fff; border-color: var(--lime); }
@@ -475,10 +476,11 @@
     { id: 'trenink', text: 'Trénink', sub: 'Kola lezení a pauzy' },
   ];
   // Výzva: interval začíná na from, po každé změně se násobí k, neklesne pod min.
+  // Nejtěžší je držet dlouho, proto těžší úroveň začíná delším intervalem.
   const LEVELS = [
-    { id: 'pohoda', text: 'Pohoda', from: 15, min: 7,   k: .96 },
-    { id: 'ostra',  text: 'Ostrá',  from: 10, min: 4.5, k: .95 },
-    { id: 'divoka', text: 'Divoká', from: 7,  min: 2,   k: .94 },
+    { id: 'pohoda',      text: 'Pohoda',      from: 8,  min: 2, k: .94 },
+    { id: 'ostra',       text: 'Ostrá',       from: 15, min: 2, k: .94 },
+    { id: 'krutoprisna', text: 'Krutopřísná', from: 25, min: 2, k: .94 },
   ];
   const CHEERS = [
     { id: 'cheer-1', text: 'Pojeď!' },
@@ -508,13 +510,14 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const plural = (n, one, few, many) => n + ' ' + (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
   const changes = (n) => plural(n, 'změna', 'změny', 'změn');
-  const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+  const mmss = (sec) => { const s = Math.round(sec); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // =====================================================================
   // Nastavení (localStorage, navazuje na klíč první verze)
   // =====================================================================
-  const STORE_KEY = 'zamotanec-settings', RECORD_KEY = 'zamotanec-records', SEEN_KEY = 'zamotanec-seen';
+  const STORE_KEY = 'zamotanec-settings', RECORD_KEY = 'zamotanec-records-2',   // 2 = obtížnosti 8/15/25 s
+     SEEN_KEY = 'zamotanec-seen';
   const read = (key, def) => { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch (e) { return def; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} };
 
@@ -676,6 +679,7 @@
     heroFig.show(heroBody, HERO_LOOK, null, true);
   });
 
+  try { localStorage.removeItem('zamotanec-records'); } catch (e) {}   // rekordy ze starých obtížností
   const records = read(RECORD_KEY, {}) || {};
   const recordKey = () => [S.level, S.set, handsOnly() ? 'ruce' : 'vse'].join('-');
 
@@ -805,7 +809,7 @@
     $('cdBox').classList.toggle('hidden', S.game !== 'klasika' || S.mode !== 'timer');
     $('cdDetail').classList.toggle('hidden', !S.countdown);
     const dec = (n) => String(n).replace('.', ',');
-    $('levelHint').textContent = `První změna po ${dec(lv.from)} s, postupně se zrychlí až na ${dec(lv.min)} s. Rekord se počítá zvlášť pro každou obtížnost, barvy, chyty a volné nohy.`;
+    $('levelHint').textContent = `První změna po ${dec(lv.from)} s, postupně se zrychlí až na ${dec(lv.min)} s. Čím těžší úroveň, tím déle na začátku držíš. Rekord se počítá zvlášť pro každou obtížnost, barvy, chyty a volné nohy.`;
     $('trainHint').textContent = 'Celkem ' + mmss(S.rounds * S.work + (S.rounds - 1) * S.rest) + '. V pauze appka přečte startovní pozici dalšího kola.';
   }
 
@@ -1146,6 +1150,7 @@
     p.body[limb.id] = { item: item.id, xy: pickSpot(limb.id, p.body) };
     p.hist.push(limb.id); if (p.hist.length > 12) p.hist.shift();
     G.last = { limb: limb.id, item: item.id };
+    G.times[G.count] = G.played;   // čas začátku každé změny
     G.count++;
     const sec = intervalNow();
     setPhase('play', sec === null ? null : sec + carry);
@@ -1281,7 +1286,7 @@
     G = {
       players: names.map(name => ({ name, body: {}, hist: [], out: false })),
       turn: 0, count: 0, phase: 'play', left: null, total: null, last: null, order: [], undo: [],
-      paused: false, round: 1, workLeft: S.work, climbed: 0, cd: null, readDone: false, skipAdvance: false, rand: Math.random, played: 0,
+      paused: false, round: 1, workLeft: S.work, climbed: 0, cd: null, readDone: false, skipAdvance: false, rand: Math.random, played: 0, times: [],
     };
     if (S.game === 'vyzva') { G.seed = duel ? duel.seed : Math.floor(Math.random() * 1e9); G.rand = seeded(G.seed); }
     sinceCheer = 0; nextCheerAt = cheerGap(); lastCheer = null;
@@ -1390,7 +1395,7 @@
   let R = null, shareBlob = null, shareToken = 0;
   function finish() {
     endGame();
-    R = { game: S.game, body: cur().body, order: G.order, count: G.count, climbed: G.climbed, score: Math.max(0, G.count - 1), seed: G.seed, key: recordKey(), best: records[recordKey()] || 0 };
+    R = { game: S.game, body: cur().body, order: G.order, count: G.count, climbed: G.climbed, played: G.played, times: G.times, score: Math.max(0, G.count - 1), seed: G.seed, key: recordKey(), best: records[recordKey()] || 0 };
     G = null;
     $('result').classList.remove('hidden');
     renderResult(true);
@@ -1416,6 +1421,11 @@
     } else {
       title = 'Trénink hotový'; big = mmss(R.climbed) + ' lezení';
       sub = plural(S.rounds, 'kolo', 'kola', 'kol') + ', ' + changes(R.count) + '.'; party = true;
+    }
+    if (R.game === 'vyzva') {
+      // Po ubrání změny platí nejvýš čas, kdy ta poslední započítaná skončila.
+      R.held = 'Výdrž ' + mmss(Math.min(R.played, R.times[R.score + 1] ?? R.played));
+      sub = R.held + '. ' + sub;
     }
     R.title = title; R.big = big;
     $('rTitle').textContent = title; $('rBig').textContent = big; $('rSub').textContent = sub;
@@ -1476,7 +1486,7 @@
     x.restore();
     line(R.title, 1330, 62, '#FFFFFF', '800');
     line(R.big, 1500, 190, LIME);
-    line(R.game === 'vyzva' ? 'Dáš víc?' : 'Zkus to taky', 1610, 62, '#FFFFFF', '800');
+    line(R.game === 'vyzva' ? R.held + '. Dáš víc?' : 'Zkus to taky', 1610, 62, '#FFFFFF', '800');
     if (logo.complete && logo.naturalWidth) { const w = 380, h = w * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, 540 - w / 2, 1690, w, h); }
     line('zamotanec.kurzyvenku.cz', 1850, 40, '#FFFFFF', '700');
     c.toBlob(b => { if (token === shareToken) shareBlob = b; }, 'image/png');

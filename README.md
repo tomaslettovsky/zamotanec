@@ -6,7 +6,7 @@ Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 
 ## Herní režimy
 - **Klasika**: losuje bez konce, změna klepnutím nebo časovačem 3–60 s, volitelná startovní pozice a odpočet
-- **Výzva**: časovač se po každé změně zrychlí (3 obtížnosti), počítají se vydržené změny, osobní rekord zvlášť pro obtížnost, barvy/chyty a volné nohy
+- **Výzva**: časovač se po každé změně zrychlí (Pohoda od 8 s, Ostrá od 15 s, Krutopřísná od 25 s, všechny až na 2 s), výsledek ukáže i výdrž, počítají se vydržené změny, osobní rekord zvlášť pro obtížnost, barvy/chyty a volné nohy
 - **Parta**: 2–8 hráčů se střídá, appka si pamatuje pozici každého, kdo spadne, vypadává
 - **Trénink**: kola lezení a pauzy podle času, v pauze přečte startovní pozici dalšího kola
 
