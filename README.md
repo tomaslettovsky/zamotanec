@@ -22,7 +22,7 @@ Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 - Rozložení pro tablet, televizi a projektor na šířku
 - Moje výkony: odehrané hry, změny, čas ve hře a rekordy (uloženo jen v telefonu)
 - Výsledek jde sdílet jako obrázek 1080×1920
-- Hlas: nahrávky Tomáše (`audio/`), záloha systémová syntéza. Povzbuzování po 2–3 změnách, sprostá hláška jen se zapnutým „Drsné hlášky“
+- Hlas: nahrávky Tomáše (`audio/`), záloha systémová syntéza. Povzbuzování po 2–3 změnách, jde vypnout
 - Když se pokyn s hláškou do intervalu nevejde, změna počká, až hlas domluví (i ve Výzvě)
 - Nahrávky pokynů (`limb-*`, `color-*`, `hold-*`) jsou zrychlené 1,3× (ffmpeg `atempo`), hlášky v původní rychlosti
 - Displej drží rozsvícený Screen Wake Lock API a záložní video

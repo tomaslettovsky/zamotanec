@@ -320,10 +320,6 @@
         <div><div class="title">Povzbuzování</div><div class="sub">Občas přidá povzbuzovací hlášku</div></div>
         <button type="button" class="switch" data-switch="cheer" role="switch" aria-label="Povzbuzování"></button>
       </div>
-      <div class="row" id="rudeRow">
-        <div><div class="title">Drsné hlášky</div><div class="sub">Přidá i sprosté povzbuzení</div></div>
-        <button type="button" class="switch" data-switch="rude" role="switch" aria-label="Drsné hlášky"></button>
-      </div>
       <div class="row">
         <div><div class="title">Figurka</div><div class="sub">Při hře ukazuje, kde máš ruce a nohy</div></div>
         <button type="button" class="switch" data-switch="figure" role="switch" aria-label="Figurka"></button>
@@ -489,7 +485,7 @@
     { id: 'cheer-2', text: 'Dělej!' },
     { id: 'cheer-3', text: 'Drž to!' },
     { id: 'cheer-4', text: 'Silnej!' },
-    { id: 'cheer-5', text: 'Dawaj kurwa dawaj!', rude: true },
+    { id: 'cheer-5', text: 'Dawaj kurwa dawaj!' },
   ];
   const MIN_ITEMS = 2, MAX_SAME_LIMB = 2, MAX_PLAYERS = 8, PREP_SEC = 10;
   const APP_URL = 'https://zamotanec.kurzyvenku.cz';
@@ -526,7 +522,7 @@
   const S = {
     game: 'klasika', set: 'colors', colors: ['red', 'yellow', 'green', 'blue'], holds: HOLDS.map(h => h.id),
     feetFree: false, startPos: true, mode: 'tap', interval: 15, countdown: false, countdownSec: 15,
-    showTime: false, voice: true, cheer: true, rude: false, figure: true,
+    showTime: false, voice: true, cheer: true, figure: true,
     level: 'pohoda', players: ['Hráč 1', 'Hráč 2'], rounds: 5, work: 60, rest: 60,
   };
   const STEPS = {
@@ -539,7 +535,7 @@
   const STEP_NAMES = { interval: 'interval', countdownSec: 'odpočet', rounds: 'počet kol', work: 'lezení', rest: 'pauza' };
   {
     const saved = read(STORE_KEY, {}) || {};
-    for (const k of ['feetFree', 'startPos', 'countdown', 'showTime', 'voice', 'cheer', 'rude', 'figure'])
+    for (const k of ['feetFree', 'startPos', 'countdown', 'showTime', 'voice', 'cheer', 'figure'])
       if (typeof saved[k] === 'boolean') S[k] = saved[k];
     for (const k in STEPS) if (Number.isFinite(saved[k])) S[k] = clamp(Math.round(saved[k] / STEPS[k].step) * STEPS[k].step, STEPS[k].min, STEPS[k].max);
     if (['tap', 'timer'].includes(saved.mode)) S.mode = saved.mode;
@@ -808,7 +804,6 @@
     $('intervalBox').classList.toggle('hidden', !isAuto());
     $('cdBox').classList.toggle('hidden', S.game !== 'klasika' || S.mode !== 'timer');
     $('cdDetail').classList.toggle('hidden', !S.countdown);
-    $('rudeRow').classList.toggle('hidden', !S.cheer);
     const dec = (n) => String(n).replace('.', ',');
     $('levelHint').textContent = `První změna po ${dec(lv.from)} s, postupně se zrychlí až na ${dec(lv.min)} s. Rekord se počítá zvlášť pro každou obtížnost, barvy, chyty a volné nohy.`;
     $('trainHint').textContent = 'Celkem ' + mmss(S.rounds * S.work + (S.rounds - 1) * S.rest) + '. V pauze appka přečte startovní pozici dalšího kola.';
@@ -1002,7 +997,7 @@
     if (buffers[nameKey]) { parts[0].gapBefore = .2; parts.unshift({ key: nameKey }); }
     let cheer = null;
     if (allowCheer && S.cheer && ++sinceCheer >= nextCheerAt) {
-      const c = rnd(CHEERS.filter(x => x.id !== lastCheer && (S.rude || !x.rude)));
+      const c = rnd(CHEERS.filter(x => x.id !== lastCheer));
       const withCheer = parts.concat({ key: c.id, gapBefore: CHEER_GAP });
       if (withCheer.every(p => buffers[p.key])) {
         parts.push(withCheer[withCheer.length - 1]); cheer = c;
