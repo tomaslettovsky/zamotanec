@@ -4,19 +4,23 @@ Webová appka na pohybovou a lezeckou hru: losuje končetinu a k ní barvu, nebo
 
 Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 
+## Herní režimy
+- **Klasika**: losuje bez konce, změna klepnutím nebo časovačem 5–60 s, volitelná startovní pozice a odpočet
+- **Výzva**: časovač se po každé změně zrychlí (3 obtížnosti), počítají se vydržené změny, osobní rekord zvlášť pro obtížnost, barvy/chyty a volné nohy
+- **Parta**: 2–8 hráčů se střídá, appka si pamatuje pozici každého, kdo spadne, vypadává
+- **Trénink**: kola lezení a pauzy podle času, v pauze přečte startovní pozici dalšího kola
+
 ## Funkce
-- Dva režimy losování:
-  - **Barvy**: výběr z 9 barev (červená, oranžová, žlutá, zelená, modrá, fialová, růžová, bílá, černá), výchozí 4 základní; volitelně „Nohy volně“ (losují se jen ruce)
-  - **Chyty**: madlo, lišta, spoďák, oblina, stisk, bočák, dírka; losují se jen ruce
-- V obou režimech se v nastavení zaškrtává, co se losuje (aspoň 2 položky)
-- Startovní pozice (volitelná): na začátku určí všechny končetiny (u chytů a s „Nohy volně“ jen ruce), hlas je přečte
-- Odpočet startu (jen s časovačem, volitelný, 10–60 s po 5 s): začne po dočtení startovní pozice, v posledních 3 s pípá, pak se rozběhne časovač
-- Stejná končetina nejvýš 2× po sobě, stejná kombinace nikdy hned po sobě
-- Změna klepnutím na obrazovku, nebo časovačem s pevným intervalem 5–60 s
-- Hlas: nahrávky Tomáše (`audio/`), jde vypnout, funguje i se sluchátky. Když se nahrávky nenačtou, použije se systémová syntéza řeči.
-- Povzbuzování: po náhodném počtu 2–3 změn se po pokynu přehraje náhodná hláška (`audio/cheer-*.m4a`). S časovačem jen tehdy, když se vejde před další změnu. Jde vypnout.
-- Displej se během hry drží rozsvícený (Screen Wake Lock API, pokud ho prohlížeč podporuje)
-- Funguje offline a jde přidat na plochu iPhonu
+- Losuje **barvy** (9, výchozí 4) nebo **chyty** (madlo, lišta, spoďák, oblina, stisk, bočák, dírka); u chytů a s „Nohy volně“ jen ruce
+- Pravidla losu: stejná končetina nejvýš 2× po sobě, nikdy na položku, na které už je, déle čekající končetina má větší šanci
+- Figurka (pohled zezadu) ukazuje, na čem je která končetina. Umístění chytů je jen ilustrační. Jde vypnout.
+- Krok zpět (klepání a Parta), pauza zastaví a pak dopočítá zbytek intervalu
+- Klepnutí s časovačem zopakuje poslední pokyn hlasem
+- Ovládání klávesnicí nebo prezentérem: mezerník / šipka vpravo / PageDown = další, šipka vlevo / PageUp = zpět, Esc = konec
+- Výsledek jde sdílet jako obrázek 1080×1920
+- Hlas: nahrávky Tomáše (`audio/`), záloha systémová syntéza. Povzbuzování po 2–3 změnách, sprostá hláška jen se zapnutým „Drsné hlášky“
+- Displej drží rozsvícený Screen Wake Lock API a záložní video
+- Funguje offline a jde přidat na plochu
 
 ## Soubory
 - `index.html`: celá appka (HTML, CSS, JS v jednom souboru)

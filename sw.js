@@ -1,5 +1,5 @@
 // Zamotanec: offline mezipaměť. Při změně souborů zvýšit VERSION.
-const VERSION = 'zamotanec-v15';
+const VERSION = 'zamotanec-v20';
 const FILES = [
   './',
   './index.html',
@@ -51,18 +51,19 @@ self.addEventListener('activate', (event) => {
 });
 
 // Nejdřív síť (aby se projevily úpravy), bez signálu mezipaměť.
+// Slabý signál: když síť do 3 s neodpoví a soubor je v mezipaměti, použije se mezipaměť.
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  if (event.request.headers.has('range')) return; // video: nechat na prohlížeči
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok && response.status === 200) {
-          const copy = response.clone();
-          caches.open(VERSION).then((cache) => cache.put(event.request, copy)).catch(() => {});
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
-  );
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  if (request.headers.has('range')) return; // video: nechat na prohlížeči
+  const fromCache = () => caches.match(request, { ignoreSearch: true });
+  const network = fetch(request).then((response) => {
+    if (response.status === 200) {
+      const copy = response.clone();
+      caches.open(VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
+    }
+    return response;
+  });
+  const slow = new Promise((resolve) => setTimeout(resolve, 3000)).then(fromCache).then((hit) => hit || network);
+  event.respondWith(Promise.race([network, slow]).catch(() => fromCache().then((hit) => hit || Response.error())));
 });
