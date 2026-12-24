@@ -290,7 +290,8 @@
       </div>
       <div id="intervalBox">
         <div class="row"><div class="title">Interval</div><div class="stepper" data-step="interval"></div></div>
-        <input type="range" id="interval" min="5" max="60" step="1" aria-label="Interval v sekundách">
+        <input type="range" id="interval" min="3" max="60" step="1" aria-label="Interval v sekundách">
+        <p class="hint">Když se pokyn s hláškou do intervalu nevejde, změna počká, až hlas domluví.</p>
         <div class="row">
           <div><div class="title">Ukazatel času</div><div class="sub">Proužek nahoře ubývá do další změny</div></div>
           <button type="button" class="switch" data-switch="showTime" role="switch" aria-label="Ukazatel času"></button>
@@ -404,7 +405,7 @@
   <div class="plain">
     <h2 id="duelTitle">Máš tu výzvu</h2>
     <p id="duelText"></p>
-    <p>Budeš mít úplně stejné pokyny ve stejném tempu.</p>
+    <p>Budeš mít úplně stejné pokyny.</p>
     <div class="r-actions">
       <button type="button" class="cta" id="duelGo">Přijmout výzvu</button>
       <button type="button" class="cta quiet" data-close>Teď ne</button>
@@ -481,7 +482,7 @@
   const LEVELS = [
     { id: 'pohoda', text: 'Pohoda', from: 15, min: 7,   k: .96 },
     { id: 'ostra',  text: 'Ostrá',  from: 10, min: 4.5, k: .95 },
-    { id: 'divoka', text: 'Divoká', from: 7,  min: 4,   k: .94 },
+    { id: 'divoka', text: 'Divoká', from: 7,  min: 2,   k: .94 },
   ];
   const CHEERS = [
     { id: 'cheer-1', text: 'Pojeď!' },
@@ -529,7 +530,7 @@
     level: 'pohoda', players: ['Hráč 1', 'Hráč 2'], rounds: 5, work: 60, rest: 60,
   };
   const STEPS = {
-    interval:     { min: 5,  max: 60,  step: 1,  fmt: v => v + ' s' },
+    interval:     { min: 3,  max: 60,  step: 1,  fmt: v => v + ' s' },
     countdownSec: { min: 10, max: 60,  step: 5,  fmt: v => v + ' s' },
     rounds:       { min: 1,  max: 15,  step: 1,  fmt: v => String(v) },
     work:         { min: 20, max: 300, step: 10, fmt: mmss },
@@ -861,7 +862,7 @@
   // =====================================================================
   // Hlas: nahrávky (Web Audio API), záloha systémová syntéza řeči
   // =====================================================================
-  const GAP = .15, CHEER_GAP = .45, CHEER_MARGIN = .4;
+  const GAP = .15, CHEER_GAP = .45, VOICE_TAIL = .15;   // VOICE_TAIL: rezerva po dořečení, když hlas prodlouží interval
   const clipKey = (x) => (LIMBS.includes(x) ? 'limb-' : COLORS.includes(x) ? 'color-' : HOLDS.includes(x) ? 'hold-' : '') + x.id;
   const ALL_CLIPS = [...LIMBS, ...COLORS, ...HOLDS, ...CHEERS].map(clipKey);
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -992,9 +993,10 @@
   let sinceCheer = 0, nextCheerAt = 2, lastCheer = null;
   const cheerGap = () => 2 + Math.floor(Math.random() * 2);
 
-  function announce(limb, item, allowCheer, seconds) {
+  // Vrátí, jak dlouho bude hlas mluvit (s).
+  function announce(limb, item, allowCheer) {
     stopVoice();
-    if (!S.voice) return;
+    if (!S.voice) return 0;
     const parts = [{ key: clipKey(limb) }, { key: clipKey(item), gapBefore: GAP }];
     const nameKey = G && S.game === 'parta' ? 'name-' + G.turn : '';
     if (buffers[nameKey]) { parts[0].gapBefore = .2; parts.unshift({ key: nameKey }); }
@@ -1002,13 +1004,14 @@
     if (allowCheer && S.cheer && ++sinceCheer >= nextCheerAt) {
       const c = rnd(CHEERS.filter(x => x.id !== lastCheer && (S.rude || !x.rude)));
       const withCheer = parts.concat({ key: c.id, gapBefore: CHEER_GAP });
-      // S časovačem jen když se hláška vejde před další změnu; jinak se zkusí příště.
-      if (withCheer.every(p => buffers[p.key]) && (seconds == null || clipsLength(withCheer) + CHEER_MARGIN <= seconds)) {
+      if (withCheer.every(p => buffers[p.key])) {
         parts.push(withCheer[withCheer.length - 1]); cheer = c;
       }
     }
-    if (playClips(parts) === null) speak(limb.text + ', ' + item.text.toLowerCase() + '.');
+    let len = playClips(parts);
+    if (len === null) { speak(limb.text + ', ' + item.text.toLowerCase() + '.'); len = 2.5; }   // u syntézy odhad
     if (cheer) { lastCheer = cheer.id; sinceCheer = 0; nextCheerAt = cheerGap(); }
+    return len;
   }
   // Přečte startovní pozici; vrátí délku v sekundách.
   function announceStart(body) {
@@ -1152,11 +1155,15 @@
     const sec = intervalNow();
     setPhase('play', sec === null ? null : sec + carry);
     showPlay(true);
-    announce(limb, item, true, sec);
+    waitForVoice(announce(limb, item, true));
   }
   function lastPair() { return [byId(LIMBS, G.last.limb), byId(itemList(), G.last.item)]; }
+  // Když se hlas do intervalu nevejde, změna počká, až domluví.
+  function waitForVoice(len) {
+    if (G.left !== null && len && len + VOICE_TAIL > G.left) { G.left = len + VOICE_TAIL; G.total = Math.max(G.total, G.left); }
+  }
   function repeat() {
-    if (G.phase === 'play') announce(...lastPair(), false);
+    if (G.phase === 'play') waitForVoice(announce(...lastPair(), false));
     else if (G.phase === 'start') announceStart(cur().body);
   }
 
@@ -1338,7 +1345,8 @@
   function step0() { step(); G.undo = []; renderControls(); }   // zpět před první tah = nový první tah
   function next() {
     if (!G || G.paused) return;
-    if (!isAuto()) step(); else repeat();
+    if (!isAuto()) step();
+    else if (G.phase !== 'play' || G.left > 3.2) repeat();   // těsně před změnou neopakuj, prodloužilo by to interval
   }
   function knockOut(i) {
     snapshot();

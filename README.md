@@ -5,7 +5,7 @@ Webová appka na pohybovou a lezeckou hru: losuje končetinu a k ní barvu, nebo
 Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 
 ## Herní režimy
-- **Klasika**: losuje bez konce, změna klepnutím nebo časovačem 5–60 s, volitelná startovní pozice a odpočet
+- **Klasika**: losuje bez konce, změna klepnutím nebo časovačem 3–60 s, volitelná startovní pozice a odpočet
 - **Výzva**: časovač se po každé změně zrychlí (3 obtížnosti), počítají se vydržené změny, osobní rekord zvlášť pro obtížnost, barvy/chyty a volné nohy
 - **Parta**: 2–8 hráčů se střídá, appka si pamatuje pozici každého, kdo spadne, vypadává
 - **Trénink**: kola lezení a pauzy podle času, v pauze přečte startovní pozici dalšího kola
@@ -17,12 +17,14 @@ Kurzy venku · Tomáš Lettovský · [kurzyvenku.cz](https://kurzyvenku.cz)
 - Krok zpět (klepání a Parta), pauza zastaví a pak dopočítá zbytek intervalu
 - Klepnutí s časovačem zopakuje poslední pokyn hlasem
 - Ovládání klávesnicí nebo prezentérem: mezerník / šipka vpravo / PageDown = další, šipka vlevo / PageUp = zpět, Esc = konec
-- Výzva odkazem: kamarád dostane stejné pokyny ve stejném tempu a skóre k překonání (vše je v odkazu, bez serveru)
+- Výzva odkazem: kamarád dostane stejné pokyny a skóre k překonání (vše je v odkazu, bez serveru)
 - Parta: jméno hráče jde nahrát mikrofonem, hlas ho řekne před pokynem (uloženo jen v telefonu)
 - Rozložení pro tablet, televizi a projektor na šířku
 - Moje výkony: odehrané hry, změny, čas ve hře a rekordy (uloženo jen v telefonu)
 - Výsledek jde sdílet jako obrázek 1080×1920
 - Hlas: nahrávky Tomáše (`audio/`), záloha systémová syntéza. Povzbuzování po 2–3 změnách, sprostá hláška jen se zapnutým „Drsné hlášky“
+- Když se pokyn s hláškou do intervalu nevejde, změna počká, až hlas domluví (i ve Výzvě)
+- Nahrávky pokynů (`limb-*`, `color-*`, `hold-*`) jsou zrychlené 1,3× (ffmpeg `atempo`), hlášky v původní rychlosti
 - Displej drží rozsvícený Screen Wake Lock API a záložní video
 - Funguje offline a jde přidat na plochu
 
